@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Chenglong Lu · 陆承龙 | Beijing Jiaotong University</title>
+  <meta name="description" content="Chenglong Lu (陆承龙), School of Computer Science and Technology, Beijing Jiaotong University. Contact and academic profiles.">
+  <meta name="theme-color" content="#fbf7ee">
+  <meta property="og:type" content="profile">
+  <meta property="og:title" content="Chenglong Lu · 陆承龙">
+  <meta property="og:description" content="北京交通大学计算机科学与技术学院 · Beijing Jiaotong University">
+  <meta property="og:image" content="https://tokaiteio66.github.io/assets/avatar.jpg">
+  <link rel="canonical" href="https://tokaiteio66.github.io/">
+  <link rel="icon" type="image/svg+xml" href="assets/fold.svg">
+  <script src="profile.js"></script>
+  <script>
+    // Compute the same first frame before CSS and when the clock crosses a boundary.
+    window.folio = (() => {
+      const {playback: plan, scenes} = window.profile
+      const params = new URLSearchParams(location.search)
+      const html = document.documentElement
+      if (params.get('lang') === 'zh') html.lang = 'zh-CN'
+      const hour = 3600000
+      function clock(now = Date.now()) {
+        const bjHour = Math.floor(now / hour) + 8
+        const day = Math.floor(bjHour / 24)
+        const h = bjHour % 24
+        const light = h >= plan.dayStart && h < plan.nightStart
+        const boundary = light ? plan.nightStart : plan.dayStart + (h < plan.dayStart ? 0 : 24)
+        return { group: light ? 'day' : 'night', next: (day * 24 + boundary - 8) * hour }
+      }
+      const find = tone => scenes.findIndex(s => s.tone === tone)
+      const groups = {day: plan.day.map(find), night: plan.night.map(find)}
+      const groupOf = i => groups.night.includes(i) ? 'night' : 'day'
+      const now = clock()
+      const request = params.get('scene')
+      const idx = find(request) >= 0 ? find(request) : Number(request) - 1
+      const first = Number.isInteger(idx) && scenes[idx] ? idx : groups[now.group][0]
+      html.dataset.theme = groupOf(first) === 'night' ? 'dark' : 'light'
+      html.dataset.tone = scenes[first].tone
+      return {clock, groups, first, groupOf, now}
+    })()
+  </script>
+  <link rel="stylesheet" href="style.css">
+  <script type="application/ld+json" id="schema"></script>
+  <script defer src="atmosphere.js"></script>
+  <script defer src="canopy.js"></script>
+  <script defer src="site.js"></script>
+</head>
+<body id="top">
+  <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true" focusable="false">
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 8 6a1.65 1.65 0 0 0 2 0l8-6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12.5" height="13" rx="2"/><path d="M15.5 4.5A2.1 2.1 0 0 0 13.4 3H5a2 2 0 0 0-2 2v8.5a2 2 0 0 0 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7A11.5 11.5 0 0 0 8.36 23.1c.58.1.79-.25.79-.56v-2.18c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.71.08-.71 1.15.09 1.76 1.2 1.76 1.2 1.03 1.77 2.7 1.26 3.36.97.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.11-.29-.51-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.77.12 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.68.42.37.78 1.07.78 2.15v3.2c0 .31.21.67.8.55A11.5 11.5 0 0 0 12 .7Z"/></symbol>
+    <symbol id="i-orcid" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11.5" fill="currentColor" stroke="none"/><path d="M7.2 10v7m3.6-10h2a5 5 0 1 1 0 10h-2z" stroke="var(--paper)" stroke-width="1.65" stroke-linecap="butt"/><circle cx="7.2" cy="7.1" r="1.05" stroke="none" fill="var(--paper)"/></symbol>
+    <symbol id="i-openreview" viewBox="0 0 24 24"><path d="M5 6V4a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-2M9 6h7M9 18h7"/><path d="M1 12s2.9-4.1 7.5-4.1S16 12 16 12s-2.9 4.1-7.5 4.1S1 12 1 12Z"/><circle cx="8.5" cy="12" r="1.8" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.8 14.1A9.15 9.15 0 0 1 9.9 3.2a9.1 9.1 0 1 0 10.9 10.9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5m11 5h5v-5"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 160 48">
+      <g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.1">
+        <path d="M4 35h53c-18-1-13-20-2-16 2-9 10-10 15-7C78-4 99 1 99 15c0 8-9 11-13 7-5-6 2-10 4-6M99 14c13-5 18 11 7 13h33"/>
+        <path d="M56 27c-3-5 6-8 7-1 1 5-9 13-15 14H24m45-19c1-6 11-4 9 2-2 9-15 5-15 15s16 8 16 2c0-4-5-4-6-2m7 2h43m-30-7h63"/>
+      </g>
+    </symbol>
+    <symbol id="plum" viewBox="-22 -22 44 44">
+      <g fill="currentColor">
+        <path transform="rotate(0)" d="M0 0C-14-6-9-23-1-19C3-23 15-14 0 0Z"/>
+        <path transform="rotate(72)" d="M0 0C-14-6-9-23-1-19C3-23 15-14 0 0Z"/>
+        <path transform="rotate(144)" d="M0 0C-14-6-9-23-1-19C3-23 15-14 0 0Z"/>
+        <path transform="rotate(216)" d="M0 0C-14-6-9-23-1-19C3-23 15-14 0 0Z"/>
+        <path transform="rotate(288)" d="M0 0C-14-6-9-23-1-19C3-23 15-14 0 0Z"/>
+      </g>
+      <g stroke="#f9d692" stroke-width="1" stroke-linecap="round" fill="none">
+        <path transform="rotate(9)" d="M0 0 0 -9"/><path transform="rotate(45)" d="M0 0 0 -6"/><path transform="rotate(81)" d="M0 0 0 -9"/><path transform="rotate(117)" d="M0 0 0 -6"/><path transform="rotate(153)" d="M0 0 0 -9"/><path transform="rotate(189)" d="M0 0 0 -6"/><path transform="rotate(225)" d="M0 0 0 -9"/><path transform="rotate(261)" d="M0 0 0 -6"/><path transform="rotate(297)" d="M0 0 0 -9"/><path transform="rotate(333)" d="M0 0 0 -6"/>
+      </g>
+      <circle r="3.6" fill="#fae0a6"/>
+    </symbol>
+    <symbol id="crest" viewBox="0 0 145 65">
+      <g fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 45h68c15 0 15-14 7-14-7 0-6 8-1 7m-16 0h-7c-14 0-12-17-1-15 3-11 16-12 22-6 4-19 31-17 31 0 0 9-12 14-16 6-3-6 5-10 6-4"/>
+        <path d="M107 14c11-4 20 5 19 16 13-2 18 14 8 19-8 5-14-6-7-7m-1-4H98c-13 0-13 14-4 14 5 0 6-5 2-6m-11 6H33m98 6h-23m-53-28c1-11 17-8 10 2M26 37H13"/>
+      </g>
+    </symbol>
+    <symbol id="scroll-end" viewBox="0 0 72 249">
+      <path fill="#942d24" d="M29 0h14v130L36 146l-7-16Z"/>
+      <path fill="#d79851" d="M34 138h4v36h-4z"/>
+      <g fill="none" stroke="#eac180" stroke-width="1.5">
+        <path d="M36 142l9 9-9 10-9-10z"/><circle cx="36" cy="151" r="4"/>
+      </g>
+      <circle cx="36" cy="165" r="4.7" fill="#af3b20" stroke="#f4c576" stroke-width="1.4"/>
+      <path fill="#b13224" d="M32 171h8c4 14-3 29 8 53l-12 5c-4-9-4-18-4-27-1 10 0 19 3 28l-8-2c-3-14 5-35 5-57"/>
+      <path stroke="#ef8152" stroke-width="1" fill="none" d="M37 177c1 13-4 24 3 49m-5-48c-1 14-6 35-5 48m9-44c-1 9 0 27 6 41"/>
+      <path stroke="#ffca7a" stroke-width="3" d="M30 174h12m-12 4h12"/>
+    </symbol>
+  <defs>
+    <!-- Shape the upper edge of the canopy to follow the individual blossoms. -->
+    <clipPath id="sakura-edge" clipPathUnits="objectBoundingBox">
+      <path transform="scale(.0005637 .0011274)" d="M0 91 Q63 94 80 69 Q102 40 139 51 Q129 33 146 24 Q163 18 173 35 Q175 8 197 17 Q215 14 221 33 Q235 22 246 35 Q262 24 278 45 Q283 16 306 16 Q317 19 322 38 Q346 3 370 22 Q378 30 372 43 Q391 30 404 49 Q429 39 450 27 Q473 3 489 21 Q497 29 494 40 Q534 22 553 53 Q595 37 607 64 L643 1 H1775 V888 H0 Z"/>
+    </clipPath>
+    <linearGradient id="pn-gold" x1="0" y1="0" x2=".15" y2="1">
+      <stop stop-color="#ffeca2"/><stop offset=".34" stop-color="#ffc354"/><stop offset=".72" stop-color="#cb6a26"/><stop offset="1" stop-color="#ffb95c"/>
+    </linearGradient>
+    <linearGradient id="pn-cord" x1="0" y1="0" x2=".5" y2="1">
+      <stop stop-color="#da892d"/><stop offset=".39" stop-color="#bc3722"/><stop offset="1" stop-color="#8d2632"/>
+    </linearGradient>
+    <linearGradient id="pn-silk" x1="0" y1="0" x2="1" y2=".18">
+      <stop stop-color="#b82026"/><stop offset=".27" stop-color="#fe4726"/><stop offset=".5" stop-color="#ff7628"/><stop offset=".77" stop-color="#dd2e21"/><stop offset="1" stop-color="#a12231"/>
+    </linearGradient>
+    <radialGradient id="pn-stone" cx=".34" cy=".25" r=".75">
+      <stop stop-color="#a2ffe5"/><stop offset=".38" stop-color="#42b6a6"/><stop offset="1" stop-color="#155555"/>
+    </radialGradient>
+    <g id="pn-bead">
+      <circle r="5.2" fill="url(#pn-stone)" stroke="#87472b" stroke-width=".8"/>
+      <ellipse cx="-1.6" cy="-2" rx="1.5" ry=".95" fill="#fffbd1" transform="rotate(-24)"/>
+      <path d="M-3 4Q0 5.6 3 4" stroke="#fbc36c" fill="none" stroke-width="1.2"/>
+    </g>
+    <g id="pn-end" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 0v14m0 24v12" stroke="#a02f20" stroke-width="2.5"/>
+      <path d="M-3 3h6M-3 13h6" stroke="url(#pn-gold)" stroke-width="2.5"/>
+      <use href="#pn-bead" y="8"/>
+      <g fill="none">
+        <path id="pn-link" d="M0 15C-10 8-8 22 0 26s13 15 5 14S4 30 0 26s-20-8-16 1c3 6 12 0 16-5l6-6c5-4 8 4-1 10S-4 42-9 39c-6-5 4-8 9-13s17-5 17 1-9 4-17-4Z" stroke="#ac2d29" stroke-width="3.3"/>
+        <path d="M-14 24c-5 3 1 10 7 5L5 17q5-4 6 1M-5 16q-4 2 5 9l9 6q7 4 8-3M-8 39c-4-5 4-9 7-11m1 1 6 7" stroke="#ff7840" stroke-width="1.1"/>
+        <path d="M0 14 11 26 0 38-11 26Z" stroke="#ac3321" stroke-width="3.5"/>
+        <path d="M0 14 11 26 0 38-11 26Z" stroke="#ffac3d" stroke-width="1.2"/>
+      </g>
+      <path d="m0 20 6 6-6 6-6-6Z" fill="url(#pn-gold)" stroke="#cf3e23" stroke-width=".85"/>
+      <circle cy="26" r="2.6" fill="url(#pn-stone)"/>
+      <ellipse cy="43" rx="4" ry="3" fill="url(#pn-gold)"/>
+      <path d="M-6 52C-20 76 4 91-8 111l6-4-2 6 7-3 2 3 2-6 1 5 9-4C12 84 2 95 9 63q.4-7-3-11Z" fill="url(#pn-silk)"/>
+      <path d="M-6 53c-17 22 9 42-7 54m10-54c-7 24 11 44 0 59M6 53c8 18-7 35 17 50" stroke="#b82b24" stroke-width="1.3" fill="none"/>
+      <path d="M-5 54c-12 24 11 40 0 55M0 55c-5 26 10 34 5 54M5 55c-5 29 6 34 9 52" stroke="#ffab47" stroke-width="1.2" fill="none"/>
+      <path d="M-2 58c-4 22 8 36 2 47m6-46c-3 15-1 22 3 31" fill="none" stroke="#ffe186" stroke-width=".7"/>
+      <path d="M-7 54Q-6 45 0 45c4 0 6 3 7 9l-7 2Z" fill="url(#pn-gold)" stroke="#b54d21" stroke-width=".9"/>
+      <path d="M-7 51q7 2 14 0" stroke="#b12e2c" fill="none" stroke-width="2"/>
+      <path d="M-4 48q1-2 4-2" stroke="#fff2a4" fill="none" stroke-width="1.2"/>
+    </g>
+    <g id="pn-star" fill="#ec9942">
+      <path d="M0-7Q.5-.6 5.5 0 .5.6 0 7-.5.6-5.5 0-.5-.6 0-7Z"/><path d="M0-4 2 0 0 4-2 0Z" fill="#ffe793"/>
+    </g>
+    <radialGradient id="pn-fire" cx=".43" cy=".55" r=".56">
+      <stop stop-color="#ffe890"/><stop offset=".27" stop-color="#ffab32"/><stop offset=".59" stop-color="#ff5524"/><stop offset=".8" stop-color="#e82a22"/><stop offset="1" stop-color="#8d2230"/>
+    </radialGradient>
+    <linearGradient id="pn-rim" x1="0" y1="0" x2="1" y2=".24">
+      <stop stop-color="#932e27"/><stop offset=".19" stop-color="#ff9b32"/><stop offset=".34" stop-color="#ffe692"/><stop offset=".6" stop-color="#ffa12e"/><stop offset=".89" stop-color="#b64621"/><stop offset="1" stop-color="#eb8928"/>
+    </linearGradient>
+    <g id="pn-rimwork">
+      <rect x="-21" y="-61.5" width="42" height="12" rx="2.5" fill="#8a2c29" stroke="#923a24" stroke-width="1.5"/>
+      <path d="M-19-59h38v5h-38Z" fill="#314a45"/>
+      <path d="M-16-57v3h4v-3m4 0v3h4v-3m5 0v3h4v-3m4 0v3h4v-3m4 0v3" fill="none" stroke="#efb155" stroke-width="1.25"/>
+      <path d="M-21-60.5h42m-44 8q23 3 46 0" stroke="url(#pn-rim)" stroke-linecap="round" stroke-width="3.8" fill="none"/>
+      <path d="M-17-61.5H3" stroke="#ffe38a" fill="none" stroke-width="1"/>
+    </g>
+    <g id="pn-ribs" fill="none">
+      <path d="M6-53C18-20 18 22 6 53M12-53C44-34 46 27 12 53M17-53C68-40 69 35 17 53M22-53C82-39 82 39 22 53"/>
+    </g>
+    <g id="pn-petal">
+      <path d="M-.4 1C-7-3-10-10-6-15q3-3 6-1 4-2 7 2C10-10 7-3-.4 1" fill="#ffdc7b"/>
+      <path d="M-1 0Q-7-5-4-11-3-5 0-3 4-7 5-11 5-6-1 0" fill="#ff9c2a"/>
+    </g>
+    <g id="pn-blossom">
+      <use href="#pn-petal"/><use href="#pn-petal" transform="rotate(72)"/><use href="#pn-petal" transform="rotate(144)"/><use href="#pn-petal" transform="rotate(216)"/><use href="#pn-petal" transform="rotate(288)"/>
+      <circle r="3.8" fill="#c5392b"/><circle r="1.8" fill="#ffec92"/>
+    </g>
+    <g id="pn-round" stroke-linejoin="round">
+      <path d="M-19-52C-51-47-69-29-69-1c0 29 17 46 50 53l19 4 21-4C56 45 69 24 69-2c-1-27-19-45-50-50Z" fill="url(#pn-fire)" stroke="#94282a" stroke-width="1.55"/>
+      <path d="M-61 25c26 29 100 31 122 0-9 20-43 31-61 30s-47-8-61-30" fill="#9c1f2b" opacity=".54"/>
+      <g stroke="#b82b1e" stroke-width="2" opacity=".67">
+        <use href="#pn-ribs"/><use href="#pn-ribs" transform="scale(-1 1)"/>
+      </g>
+      <g stroke="#ffd466" stroke-width=".96" opacity=".83">
+        <use href="#pn-ribs" x="-1"/><use href="#pn-ribs" transform="translate(-1) scale(-1 1)"/>
+      </g>
+      <g stroke="#ffbe5b" fill="none" stroke-width="1.1" opacity=".93">
+        <path d="M-43-44C-26-38 24-37 43-44M-51-39c28 11 77 9 102 0M-53 38c26 12 77 12 106 0M-45 43c20 9 68 9 90 0"/>
+        <path d="M-52 26q11 8 15 4c7-8-7-12-6-5 .1 2 3 3 4 .6m3 7c17 6 12-9 6-5m-3 7c32 9 58 4 70-.5 13-5 2-13-3-8-2 2 .6 5 3 3M39 31c13-6 11 0 18-6"/>
+      </g>
+      <path d="M-58-24c9-14 20-16 32-22-10 4-17 9-20 17l-8 9c-4 4-8 3-4-4" fill="#ff9852" opacity=".7"/>
+      <path d="M-45-24q6-11 17-15l-8 12q-11 13-9 3M-22-36c8-7 10-4 6 3l-6 9q-7 2 0-12" fill="#ffe990" opacity=".7"/>
+      <path d="M-65 9C-55 16-41 6-30 7s15-8 8-11-11 6-5 5M-47 11c20-1 22 7 31 2 8-5 1-11-4-7m5 2c20 3 23 4 31-.9" fill="none" stroke="#ffe994" opacity=".92" stroke-linecap="round" stroke-width="1.45"/>
+      <path d="M66-15C45-18 48 6 26 8S34 21 17 23M48 1c-9-5-6-17-22-23m16 3c5-3 6-10 6-15" stroke="#a62821" opacity=".82" stroke-width="2.2" fill="none"/>
+      <use href="#pn-blossom" transform="translate(40 1) rotate(-18) scale(.92 1.04)"/>
+      <use href="#pn-blossom" transform="translate(22 -20) rotate(-20) scale(.48)"/>
+      <use href="#pn-blossom" transform="translate(49 -25) rotate(36) scale(.37)"/>
+      <use href="#pn-blossom" transform="translate(15 22) rotate(34) scale(.43)"/>
+      <g fill="#fff9aa"><path d="M-9-24q0 7 5 7-5 0-5 7 0-7-5-7 5 0 5-7M-5 16q0 5 5 5-5 0-5 5 0-5-5-5 5 0 5-5"/>
+        <circle cx="25" cy="14" r="1.6"/><circle cx="-27" cy="19" r="1.8"/><circle cx="-18" cy="-9" r="1.6"/><circle cx="12" cy="-6" r="1.8"/>
+      </g>
+      <use href="#pn-rimwork"/><use href="#pn-rimwork" transform="scale(1 -1)"/>
+    </g>
+    </defs>
+  <symbol id="pendant-lantern" viewBox="0 0 210 315">
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M46-3v48M135-3v81" stroke="#b44224" fill="none" stroke-width="2.6"/>
+      <path d="M45-3v47M134-3v81" stroke="#eda443" fill="none" stroke-width=".9"/>
+      <g class="small-lantern"><g transform="translate(46 78) rotate(3) scale(.59)">
+        <use href="#pn-end" y="60"/><use href="#pn-round"/>
+      </g>
+      </g>
+      <path d="M135 26q-13 11 0 19 13-8 0-19Z" stroke="url(#pn-cord)" fill="none" stroke-width="2.4"/>
+      <use href="#pn-bead" x="135" y="36"/>
+      <path d="M131 51h8m-8 3h8" stroke="#e79b38" stroke-width="2.2"/>
+      <g class="large-lantern"><g transform="translate(133 129) rotate(-2)">
+        <use href="#pn-end" transform="translate(0 61) scale(1 1.04)"/><use href="#pn-round"/>
+      </g></g>
+      <use href="#pn-star" transform="translate(91 39) scale(.8)"/>
+      <use href="#pn-star" transform="translate(28 199) scale(.73)"/>
+      <use href="#pn-star" x="180" y="208"/>
+      <g fill="#eeb44b"><circle cx="183" cy="50" r="1.8"/><circle cx="68" cy="175" r="2.1"/><circle cx="82" cy="229" r="1.6"/><circle cx="167" cy="244" r="1.6"/></g>
+    </g>
+  </symbol>
+
+  </svg>
+  <a href="#identity" id="skip">Skip to profile</a>
+  <header class="panorama" aria-label="Illustrated cover">
+    <button type="button" aria-label="View full artwork" aria-haspopup="dialog" id="painting">
+      <img class="layer" id="first-art" fetchpriority="high" alt="" style="--focus:50% 36%;--narrow:47% 41%">
+    </button>
+    <canvas id="atmosphere" aria-hidden="true"></canvas>
+    <div class="toolbar">
+      <div id="languages" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-label="English" lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-label="中文" lang="zh-CN" aria-pressed="false">中文</button>
+      </div>
+      <button type="button" id="play" class="playback" aria-label="Pause slideshow">
+        <svg aria-hidden="true" viewBox="0 0 40 40"><circle class="progress" cx="20" cy="20" r="18" pathLength="100"/><path class="pause-bars" d="M16.5 14v12m7-12v12"/><path class="play-triangle" d="m16 12 12 8-12 8Z"/></svg>
+      </button>
+      <button type="button" id="theme" aria-label="Switch to dark mode"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+    </div>
+    <button type="button" id="open-art" class="tapestry" aria-haspopup="dialog" aria-label="Open gallery">
+      <svg viewBox="0 0 72 249" aria-hidden="true"><use href="#scroll-end"/></svg>
+      <span class="silk"><svg aria-hidden="true" viewBox="0 0 44 44"><use href="#plum"/></svg><span id="ribbon" lang="zh-CN"></span></span>
+    </button>
+    <div id="turn" role="group" aria-label="Change artwork">
+      <button type="button" data-step="-1" aria-label="Previous artwork"><svg class="icon" aria-hidden="true"><use href="#i-prev"/></svg></button>
+      <button type="button" data-step="1" aria-label="Next artwork"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+    </div>
+    <svg class="hem" viewBox="0 0 1500 108" preserveAspectRatio="none" aria-hidden="true">
+      <path class="edge-gilt" d="M-6 9 C104 15 124 70 256 67 C365 63 404 52 532 65 C641 78 671 84 750 84 C846 84 954 51 1090 61 C1232 71 1276 99 1506 0" transform="translate(0 -7)"/>
+      <path class="edge-fill" d="M-6 9 C104 15 124 70 256 67 C365 63 404 52 532 65 C641 78 671 84 750 84 C846 84 954 51 1090 61 C1232 71 1276 99 1506 0V115H-6Z"/>
+      <path class="edge-ink" d="M-6 9 C104 15 124 70 256 67 C365 63 404 52 532 65 C641 78 671 84 750 84 C846 84 954 51 1090 61 C1232 71 1276 99 1506 0" transform="translate(0 5)"/>
+      <path class="edge-fine" d="M-10 23 Q155 76 298 60T640 80 M855 78 Q1027 45 1165 65T1510 12"/>
+    </svg>
+  </header>
+  <!-- The two textile patterns sit below the painted cover. They never capture focus or clicks. -->
+  <div class="ground" aria-hidden="true">
+    <svg class="weave paper-weave" width="100%" height="100%" focusable="false">
+      <defs>
+        <g id="cloud-stitch" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round">
+          <path d="M0 64C21 64 30 56 32 41C35 18 54 10 70 15C80-1 108-2 119 15C138 9 159 21 160 41C161 56 172 64 192 64"/>
+          <path d="M0 69C24 69 35 58 37 42C39 23 56 14 73 21C83 4 106 4 116 21C133 14 153 24 155 42C157 59 168 69 192 69"/>
+          <path d="M0 74C26 74 40 60 42 43C44 25 62 20 75 28C82 12 105 8 114 28C129 19 148 27 150 43C152 61 165 74 192 74"/>
+          <path d="M13 78C34 75 45 60 47 44C48 32 62 26 71 33C83 43 72 54 66 50C60 46 65 38 69 43M178 78C155 73 147 60 145 44C143 32 130 26 120 33C108 43 119 54 125 50C131 46 126 38 122 43"/>
+          <path d="M59 55C49 48 56 32 67 37M132 55C143 48 135 32 124 37M79 33C87 13 111 20 109 35C107 51 86 46 91 35C93 31 100 32 99 37M83 36C83 54 102 58 111 46"/>
+        </g>
+        <pattern id="cloud-brocade" width="192" height="128" patternUnits="userSpaceOnUse">
+          <use href="#cloud-stitch" y="-64" x="-96"/>
+          <use href="#cloud-stitch" y="-64" x="96"/>
+          <use href="#cloud-stitch"/>
+          <use href="#cloud-stitch" y="64" x="-96"/>
+          <use href="#cloud-stitch" y="64" x="96"/>
+          <g fill="currentColor" opacity=".68">
+            <path d="m0 29 2 5-2 5-2-5zM192 29l2 5-2 5-2-5zM96 93l2 5-2 5-2-5z"/>
+            <circle cx="96" cy="88" r="1.2"/><circle cx="96" cy="108" r="1.2"/>
+            <circle cx="0" cy="24" r="1.2"/><circle cx="192" cy="24" r="1.2"/>
+            <circle cx="0" cy="44" r="1.2"/><circle cx="192" cy="44" r="1.2"/>
+          </g>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#cloud-brocade)"/>
+    </svg>
+    <svg class="weave silk-weave" width="100%" height="100%" focusable="false">
+      <defs>
+        <path id="star-knot" fill="currentColor" d="M0-7Q.6-.8 5 0Q.6.8 0 7Q-.6.8-5 0Q-.6-.8 0-7Z"/>
+        <pattern id="night-silk" width="468" height="332" patternUnits="userSpaceOnUse">
+          <g stroke="currentColor" fill="none" stroke-width=".7">
+            <path d="M-1 166C78 92 168 104 236 166S394 236 469 164" opacity=".32"/>
+            <path d="M-1 174C78 100 167 112 235 174S394 244 469 172" stroke-dasharray="1.1 4.5" opacity=".48"/>
+            <path d="M-1 144C108 72 169 103 226 152S355 224 469 143" opacity=".18"/>
+          </g>
+          <g fill="currentColor">
+            <use href="#star-knot" transform="translate(83 122) scale(.83)"/>
+            <use href="#star-knot" transform="translate(272 192) scale(.48)"/>
+            <use href="#star-knot" transform="translate(369 66) scale(.7)"/>
+            <use href="#star-knot" transform="translate(212 287) scale(.53)"/>
+            <use href="#star-knot" transform="translate(424 284) scale(.95)"/>
+            <use href="#star-knot" transform="translate(161 42) scale(.4)"/>
+            <g opacity=".84">
+              <circle cx="44" cy="36" r="1.2"/><circle cx="32" cy="278" r="1.2"/>
+              <circle cx="89" cy="258" r=".75"/><circle cx="123" cy="119" r="1.6"/>
+              <circle cx="143" cy="224" r=".95"/><circle cx="237" cy="48" r="1.35"/>
+              <circle cx="280" cy="124" r="1.15"/><circle cx="308" cy="209" r="1.8"/>
+              <circle cx="349" cy="275" r=".87"/><circle cx="402" cy="199" r="1.25"/>
+              <circle cx="231" cy="192" r=".7"/><circle cx="416" cy="103" r="1"/>
+              <circle cx="439" cy="88" r="1.45"/><circle cx="453" cy="90" r=".75"/>
+            </g>
+          </g>
+        </pattern>
+        <pattern id="dust-silk" width="349" height="231" patternUnits="userSpaceOnUse" fill="#c4ddff">
+          <path d="M7 11h2v1H7zM37 216h1v2h-1zM53 49h1v1h-1zM131 28h2v1h-2zM235 41h1v1h-1zM241 48h1v2h-1zM91 109h2v1h-2zM132 99h1v1h-1zM107 70h1v1h-1zM205 121h2v2h-2zM46 163h1v2h-1zM198 213h1v1h-1zM329 90h1v2h-1zM138 144h1v1h-1zM282 154h1v1h-1zM314 179h2v1h-2zM249 200h2v1h-2z"/>
+          <g opacity=".78"><circle cx="72" cy="196" r="1.4"/><circle cx="164" cy="55" r=".8"/><circle cx="303" cy="38" r="1.28"/><circle cx="264" cy="171" r=".94"/></g>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#night-silk)"/>
+      <rect class="stardust" width="100%" height="100%" fill="url(#dust-silk)" opacity=".72"/>
+    </svg>
+  </div>
+  <main>
+    <section id="identity" tabindex="-1" aria-labelledby="name">
+      <div class="decor" aria-hidden="true">
+        <div class="sakura">
+          <canvas class="boughs behind"></canvas>
+          <img alt="" src="assets/sakura.webp" width="1774" height="887" draggable="false">
+          <canvas class="boughs front"></canvas>
+          <i class="petal"></i><i class="petal"></i><i class="petal"></i>
+        </div>
+        <div class="gift lamps"><svg viewBox="0 0 210 315"><use href="#pendant-lantern"/></svg></div>
+        <svg class="mist near" viewBox="0 0 160 48"><use href="#i-cloud"/></svg>
+        <svg class="mist far" viewBox="0 0 160 48"><use href="#i-cloud"/></svg>
+        <div class="lights"></div>
+      </div>
+      <div class="medallion">
+        <span class="wisp start" aria-hidden="true"><svg viewBox="0 0 145 65"><use href="#crest"/></svg></span>
+        <span class="wisp end" aria-hidden="true"><svg viewBox="0 0 145 65"><use href="#crest"/></svg></span>
+        <button id="portrait" type="button" aria-label="View full-size avatar" aria-haspopup="dialog">
+          <img id="avatar" width="460" height="460" src="assets/avatar.jpg" alt="Chenglong Lu’s avatar">
+          <img class="little-dragon" src="assets/dragon.webp" alt="">
+        </button>
+      </div>
+      <div class="bio">
+        <h1 id="name" class="edition">
+          <span lang="en" class="translation english"><span class="lettering">Chenglong Lu</span><span class="seal" lang="zh-CN">陆承龙</span></span>
+          <span lang="zh-CN" class="translation chinese" inert aria-hidden="true"><span class="lettering">陆承龙</span><span class="seal" lang="en">CL</span></span>
+        </h1>
+        <div class="edition affiliation">
+          <div lang="en" class="translation english">
+            <a class="school" target="_blank" rel="noopener noreferrer" href="https://cs.bjtu.edu.cn/index.htm">School of Computer Science and Technology</a>
+            <a class="university" target="_blank" rel="noopener noreferrer" href="https://en.bjtu.edu.cn/">Beijing Jiaotong University</a>
+          </div>
+          <div lang="zh-CN" class="translation chinese" inert aria-hidden="true">
+            <a class="university" target="_blank" rel="noopener noreferrer" href="https://www.bjtu.edu.cn/">北京交通大学</a>
+            <a class="school" target="_blank" rel="noopener noreferrer" href="https://cs.bjtu.edu.cn/index.htm">计算机科学与技术学院</a>
+          </div>
+        </div>
+        <div class="edition" id="note" hidden></div>
+        <div class="contact">
+          <div class="address">
+            <a id="email" href="mailto:26722018@bjtu.edu.cn"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><span>26722018@bjtu.edu.cn</span></a>
+            <button type="button" id="copy-email" aria-label="Copy email address"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></button>
+          </div>
+
+          <a id="cv" hidden></a>
+        </div>
+      </div>
+    </section>
+    <nav id="profiles" aria-label="Academic profiles">
+      <div class="divider" aria-hidden="true"><i></i><svg viewBox="0 0 44 44"><use href="#plum"/></svg><i></i></div>
+      <div id="links">
+        <a href="https://github.com/TokaiTeio66">GitHub</a>
+        <a href="https://openreview.net/profile?id=%7EChenglong_Lu2">OpenReview</a>
+        <a href="https://orcid.org/0009-0001-4074-9118">ORCID</a>
+      </div>
+    </nav>
+    <div class="edition" id="records" hidden></div>
+  </main>
+  <!-- Decorative cover only. The journal and submission status are in the adjacent text. -->
+  <template id="paper-cover">
+    <div class="paper-cover" aria-hidden="true">
+      <svg viewBox="0 0 360 202" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <circle cx="236" cy="68" r="52" fill="none" stroke="var(--disk)" opacity=".34"/>
+        <circle cx="236" cy="68" r="43" fill="var(--disk)"/>
+        <use href="#i-cloud" x="263" y="24" width="111" height="34" color="var(--filigree)"/>
+        <use href="#i-cloud" x="69" y="61" width="81" height="24" color="var(--filigree)"/>
+        <g fill="none" stroke="var(--inkbird)" stroke-width="1.9" stroke-linecap="round">
+          <path d="M153 48q9-4 15 3 1-7 13-11m-40 23q6-2 10 2 3-6 9-7m27-29q7-1 10 4 4-6 11-7"/>
+        </g>
+        <g fill="var(--mist-peak)">
+          <path d="M0 96 37 70l17 10 14-1 16 15 26 5 30 14 28-24 9-2 11-11 15 19 25 8 15-3 22-22 10 1 20-17 16 17 15 1 14 11 20-2v47H0Z"/>
+        </g>
+        <path fill="var(--mid-peak)" d="M0 91 17 80l15 7 11 10 17 3 10 8 17-2 23 11 39 12H0ZM204 129l37-12 17-1 23-21 7 1 15-11 13 9 7-4 15-16 22-7v63Z"/>
+        <path fill="var(--lake)" d="M0 125h360v77H0z"/>
+        <path fill="var(--near-peak)" d="m0 82 28 28 10 1 14 11 21 1 57 11H0zM360 95l-24 3-20 17-11 1-28 16-41 7h124Z"/>
+        <g fill="none" stroke="var(--lightline)" stroke-linecap="round">
+          <path opacity=".82" d="M68 141h86m-109 8h31m14 0h39m50-19h45m-67 4h44m-45 39h147m-107 6h95m-220-22h80m-49 5h35"/>
+          <path stroke-width="2.2" d="M220 128h32m-25 4h14m-20 4h28m-38 6h33m-21 6h37m-42 8h21m-4 4h19"/>
+        </g>
+        <g fill="var(--hull)">
+          <path d="M132 153q23 4 62-1l-10 7h-40zm33-37v33h-17q12-12 17-33m3 8 12 24h-12z"/>
+          <path d="M0 157q32-2 65 12l34 6 17 10 50 17H0ZM360 140q-46 20-66 20l-27 13-34 6-51 23h178Z"/>
+        </g>
+        <g fill="none" stroke="var(--lightline)" stroke-width="1.2">
+          <path d="M-6 157q48 5 79 18t78 15 105-17 112-17"/>
+          <path d="M-6 165q37 1 82 18t92 13 105-19 95-14" opacity=".68"/>
+          <path d="M-5 178q34-3 90 21m173-10q45-13 107-14" opacity=".48"/>
+        </g>
+        <path fill="var(--hull)" d="M-4 62 23 39l29-3 16-13 38 3 19-11-20 7-35-4-19 11-33 2L-4 44z"/>
+        <path fill="none" stroke="var(--hull)" stroke-width="2.6" d="m24 36 8-20 20-9M64 25l24 16 19-2m-21 2 9 13M9 47l27 4 11 12"/>
+        <g color="#e38289">
+          <use href="#plum" x="5" y="23" width="23" height="23"/>
+          <use href="#plum" x="26" y="7" width="21" height="21"/>
+          <use href="#plum" x="39" y="48" width="22" height="22"/>
+          <use href="#plum" x="59" y="13" width="21" height="21"/>
+          <use href="#plum" x="96" y="29" width="16" height="16"/>
+          <use href="#plum" x="109" y="8" width="15" height="15"/>
+        </g>
+        <g color="#ffd4d3">
+          <use href="#plum" x="6" y="10" width="24" height="24"/>
+          <use href="#plum" x="38" y="18" width="27" height="27"/>
+          <use href="#plum" x="18" y="42" width="18" height="18"/>
+          <use href="#plum" x="78" y="29" width="21" height="21"/>
+          <use href="#plum" x="83" y="8" width="16" height="16"/>
+          <use href="#plum" x="88" y="46" width="13" height="13"/>
+        </g>
+        <rect x="6" y="6" width="348" height="190" rx="2" stroke="var(--lightline)" fill="none" opacity=".72"/>
+      </svg>
+    </div>
+  </template>
+  <footer>
+    <img class="landscape" src="assets/river.webp" width="2172" height="724" alt="">
+    <div id="copyright">© 2026 Chenglong Lu</div>
+    <a href="#top" id="back" hidden>Back to top</a>
+  </footer>
+  <dialog id="photo-dialog" aria-labelledby="photo-label">
+    <img id="big-photo" alt="" width="460" height="460">
+    <div><span id="photo-label">Chenglong Lu</span><button type="button" id="close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  </dialog>
+  <dialog id="gallery" aria-labelledby="gallery-name">
+    <div class="viewer">
+      <div class="viewer-tools">
+        <span id="gallery-name"></span>
+        <button type="button" id="gallery-play" class="playback" aria-label="Pause slideshow">
+        <svg aria-hidden="true" viewBox="0 0 40 40"><circle class="progress" cx="20" cy="20" r="18" pathLength="100"/><path class="pause-bars" d="M16.5 14v12m7-12v12"/><path class="play-triangle" d="m16 12 12 8-12 8Z"/></svg>
+      </button>
+        <button type="button" id="leave" autofocus aria-label="Close gallery"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <div id="stage"><img id="full-art" alt=""><canvas id="gallery-air" aria-hidden="true"></canvas></div>
+      <div class="reel">
+        <button type="button" data-step="-1" aria-label="Previous artwork"><svg class="icon" aria-hidden="true"><use href="#i-prev"/></svg></button>
+        <div id="thumbs" role="group" aria-label="Choose artwork"></div>
+        <button type="button" data-step="1" aria-label="Next artwork"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+      </div>
+    </div>
+  </dialog>
+  <div id="notice" role="status"></div>
+  <noscript><style>.panorama,.toolbar,.tapestry,#turn,#copy-email,.tip { display:none } .medallion{margin-top:52px}</style></noscript>
+</body>
+</html>
