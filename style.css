@@ -322,6 +322,8 @@ main {flex:none;width:100%}
 #name .translation {display:flex;align-items:center;justify-content:center;gap:.24em}
 #name .chinese {font-size:.81em;letter-spacing:.125em;font-weight:600}
 .seal {color:#ffefd4;background:#b33726;border-radius:4px 3px 5px 3px;border:1.5px solid var(--paper);outline:1px solid #b33726;padding:3px 2px;font:600 clamp(10px,.9vw,15px)/1.08 var(--song);letter-spacing:.05em;writing-mode:vertical-rl;transform:rotate(3deg);transition:border-color var(--light)}
+/* Balance the ink of 陆承龙 without moving the frame or the CL monogram. */
+.english .seal {padding-left:calc(2px - .045em);padding-right:calc(2px + .045em)}
 .chinese .seal {font:italic 14px/1.04 var(--italic);text-orientation:upright}
 .affiliation {margin-top:12px;font-size:clamp(20px,1.7vw,27px);line-height:1.35;color:var(--mid);transition:color var(--light)}
 .affiliation a {display:block;width:fit-content;margin-inline:auto;--phase:.045s}
