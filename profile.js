@@ -103,12 +103,13 @@ window.profile = {
   education: [
     {
       title: { zh: "北京交通大学", en: "Beijing Jiaotong University" },
+      description: { zh: "计算机科学与技术学院", en: "School of Computer Science and Technology" },
       major: { zh: "计算机科学与技术", en: "Computer Science and Technology" },
       role: { zh: "本科在读", en: "Undergraduate" },
       location: { zh: "中国北京", en: "Beijing, China" },
       start: "2026-09", end: "2030-07", expected: true
     },
-    // { date: "YYYY – YYYY", title: { zh: "学校", en: "Institution" }, description: { zh: "专业", en: "Program" } },
+    // { date: "YYYY – YYYY", title: { zh: "学校", en: "Institution" }, description: { zh: "学院", en: "School" }, major: { zh: "专业", en: "Program" } },
   ],
   experience: [
     // { date: "YYYY – YYYY", title: { zh: "单位", en: "Organization" }, description: { zh: "经历", en: "Role" } },
