@@ -11,6 +11,29 @@
       ['#d67797','#f391a9','#ffb4c3','#ffd8d8','#fff2e5'],
       ['#cb7095','#e890ab','#ffc9d6','#ffe6de','#fff8e8']
     ]
+    // A loose petal is the same brushstroke as an attached one.
+    function petal(c,colors,lit,side){
+      const paint=c.createLinearGradient(0,0,-.32,-1)
+      paint.addColorStop(0,colors[0])
+      paint.addColorStop(.5,colors[lit])
+      paint.addColorStop(1,colors[lit+1])
+      c.fillStyle=paint
+      c.beginPath()
+      c.moveTo(0,.09)
+      c.bezierCurveTo(-.33,-.18,-.64,-.95,-.13,-1)
+      c.lineTo(-.035,-.87)
+      c.quadraticCurveTo(.24,-1.14,.37,-.85)
+      c.quadraticCurveTo(.59,-.48,0,.09)
+      c.fill()
+      if(side>.1){
+        c.beginPath()
+        c.moveTo(-.43,-.63)
+        c.quadraticCurveTo(-.46,-.97,-.13,-1)
+        c.strokeStyle='#fff6dbbd'
+        c.lineWidth=.044
+        c.stroke()
+      }
+    }
     function bloom(c,x,y,r,light,angle,tilt){
       const colors=palettes[light]
       c.save()
@@ -24,26 +47,7 @@
         c.save()
         c.rotate(a)
         c.scale(.87+.27*rand(),.85+.29*rand())
-        const paint=c.createLinearGradient(0,0,-.32,-1)
-        paint.addColorStop(0,colors[0])
-        paint.addColorStop(.5,colors[lit])
-        paint.addColorStop(1,colors[lit+1])
-        c.fillStyle=paint
-        c.beginPath()
-        c.moveTo(0,.09)
-        c.bezierCurveTo(-.33,-.18,-.64,-.95,-.13,-1)
-        c.lineTo(-.035,-.87)
-        c.quadraticCurveTo(.24,-1.14,.37,-.85)
-        c.quadraticCurveTo(.59,-.48,0,.09)
-        c.fill()
-        if(side>.1){
-          c.beginPath()
-          c.moveTo(-.43,-.63)
-          c.quadraticCurveTo(-.46,-.97,-.13,-1)
-          c.strokeStyle='#fff6dbbd'
-          c.lineWidth=.044
-          c.stroke()
-        }
+        petal(c,colors,lit,side)
         c.restore()
       }
       c.lineWidth=.025
@@ -62,7 +66,7 @@
       }
       c.restore()
     }
-    return Array.from({length:30},(_,index)=>{
+    const tiles=Array.from({length:30},(_,index)=>{
       const tile=document.createElement('canvas')
       tile.width=tile.height=168
       const c=tile.getContext('2d')
@@ -98,6 +102,17 @@
       bloom(head,0,0,27+rand()*11,shade?2:3,rand()*TAU,.65+rand()*.31)
       return tile
     })
+    const loose=[0,1,2].map(i=>{
+      const tile=document.createElement('canvas')
+      tile.width=64
+      tile.height=80
+      const c=tile.getContext('2d')
+      c.translate(32,70)
+      c.scale(62,62)
+      petal(c,palettes[i],3,1)
+      return tile
+    })
+    return {tiles,loose}
   }
 
   window.createCanopy=function(host){
@@ -105,7 +120,7 @@
     if(layers.length!==2 || layers.some(x=>!x)) return {setRunning(){},gust(){return []},settle(){}}
     let seed=860
     function rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
-    const tiles=flowers(rand)
+    const {tiles,loose}=flowers(rand)
     const stems=[],clusters=[[],[]],gusts=[]
     let running=false, visible=true, frame=0, last=null, time=0
     // Each flexible shoot grows in 500 × 250 local coordinates.
@@ -363,10 +378,14 @@
       const x=t<rise?t/rise:1-(t-rise)/fall
       return x*x*(3-2*x)
     }
+    // A slow change of pressure travels out along the branch. Neighbouring
+    // sprays share that motion, with a smaller, faster response at their tips.
+    let widthScale=1,airflow=0,windScale=1
     function breezeAt(n){
-      const air=1.12*time-n.u*.008+n.v*.01
-      let wind=.009*sin(air)+.004*cos(2.35*time+n.zone)
-      let lift=.005*sin(air*1.56+n.zone)+.003*cos(2.7*time+n.phase)
+      const air=time-n.delay*3.6
+      const local=1.87*air-.45*n.zone
+      let wind=airflow*(.018*sin(.96*air+.5)+.006*cos(local)+.002*sin(2.76*time+n.phase))
+      let lift=airflow*(.009*sin(1.11*air-.76)+.004*sin(local+.6)+.0016*cos(2.47*time+n.phase))
       for(const g of gusts){
         const s=time-g.start-n.delay
         if(s<=0) continue
@@ -424,8 +443,80 @@
       const y=f.offset+f.size*v+f.stem*(1-cos(f.tilt))
       return {x:f.x+x*cos(f.turn)-y*sin(f.turn),y:f.y+x*sin(f.turn)+y*cos(f.turn)}
     }
+
+    // Quiet air stays inside the existing foreground canvas. Pick only flowers
+    // at the outside edge of a spray, where a petal can clear the foliage.
+    const petals=[]
+    const edges=[
+      blooms.filter(f=>f.node.u>=325 && f.node.u<455 && f.node.v>125),
+      blooms.filter(f=>f.node.u>=124 && f.node.v>278),
+      blooms.filter(f=>f.node.u>=238 && f.node.u<325 && f.node.v>=194 && f.node.v<278),
+      blooms.filter(f=>f.node.u>=350 && f.node.u<455 && f.node.v<=125)
+    ]
+    // Keep this stream independent of the burst on a language change.
+    let driftSeed=97,nextPetal=0,edgeIndex=0
+    function driftRand(){
+      driftSeed=Math.imul(48271,driftSeed)>>>0
+      return driftSeed/4294967296
+    }
+    function releasePetal(start){
+      const edge=edges[edgeIndex]
+      edgeIndex=(edgeIndex+1+(driftRand()<.33?1:0))%edges.length
+      const flower=edge[Math.floor(driftRand()*edge.length)]
+      const {x,y}=calyx(flower)
+      const depth=driftRand()
+      petals.push({start,x,y,vx:flower.vx,vy:flower.vy,depth,
+        life:5.2+1.4*driftRand()-.55*depth,
+        travel:min(552-x,151+85*driftRand()),dip:14+19*driftRand(),rise:min(y*.36,18+17*driftRand()),
+        phase:TAU*driftRand(),turn:(driftRand()<.5?-1:1)*(2.8+2.1*driftRand()),
+        tile:loose[Math.floor(driftRand()*loose.length)]})
+    }
+    function drift(){
+      if(!nextPetal){
+        // The first frame already has a pair at different stages of flight.
+        releasePetal(-3.6)
+        releasePetal(-1.5)
+        nextPetal=.65
+      }
+      for(let i=petals.length-1;i>=0;i--){
+        const p=petals[i]
+        if(time-p.start>=p.life) petals.splice(i,1)
+      }
+      if(time>=nextPetal && !gusts.length){
+        releasePetal(time)
+        nextPetal=time+1.54+driftRand()*.91
+      }
+    }
+    const ease=t=>(t=max(0,min(1,t)),t*t*(3-2*t))
+    function drawPetals(c,k){
+      c.save()
+      c.setTransform(k,0,0,k,0,k*22.5)
+      // Protect the folded edge from disappearing into a single pixel on phones.
+      const edgeOn=.09+.16*ease((.56-widthScale)/.30)
+      for(const p of petals){
+        const age=time-p.start,t=age/p.life
+        // Match the flower velocity on release, then catch the wind. The
+        // slight dip and the last upward curl both die away before the edge.
+        const carry=.22*(1-exp(-age/.22))
+        const u=(t-.075*(1-exp(-t/.075)))/.925
+        const sway=sin(PI*u),phase=p.phase+u*TAU*(1.06+.57*p.depth)
+        const x=p.x+p.vx*carry+p.travel*(u+.077*sway)+sway*9*sin(phase)
+        const y=p.y+p.vy*carry+sway*(p.dip+10*cos(phase))-p.rise*u*u
+        const span=max((7.3+1.5*p.depth)/widthScale,10.2+7.4*p.depth)
+        const fold=Math.sqrt(edgeOn+(1-edgeOn)*cos(phase+.7)**2)
+        c.save()
+        c.translate(x,y)
+        c.rotate(p.phase+p.turn*u+.59*sin(phase))
+        c.globalAlpha=(.7+.21*p.depth)*ease(time/.56)*ease(t/.13)*ease((1-t)/.29)
+        c.drawImage(p.tile,-.4*span*fold,-.5*span,.8*span*fold,span)
+        c.restore()
+      }
+      c.restore()
+    }
     function step(dt){
       time+=dt
+      const strength=.80+.17*sin(.51*time+.4)+.10*cos(.33*time)
+      airflow=ease(time/1.15)*strength*windScale
       flexWood(dt)
       for(const {path} of stems) for(let i=1;i<path.length;i++) bend(path[i],dt)
       for(const f of blooms) sway(f,dt)
@@ -435,6 +526,7 @@
         f.vx=(f.x-x)/dt
         f.vy=(f.y-y)/dt
       }
+      drift()
       for(const g of gusts){
         while(g.next<g.queue.length){
           const p=g.queue[g.next]
@@ -518,11 +610,15 @@
           c.globalAlpha=1
           drawWood(c,k)
         }
+        if(index===1) drawPetals(c,k)
       }
     }
     function resize(){
       const width=layers[0].canvas.getBoundingClientRect().width
       if(width<1) return
+      widthScale=width/580
+      // Keep the movement readable on phones without amplifying the language gust.
+      windScale=min(1.36,max(.77,Math.sqrt(.84/widthScale)))
       const ratio=min(2,window.devicePixelRatio||1)
       for(const c of layers){
         c.canvas.width=Math.ceil(width*ratio)

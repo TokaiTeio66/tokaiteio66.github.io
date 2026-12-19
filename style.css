@@ -169,7 +169,7 @@ h1,h2,h3,p {margin:0;font-weight:inherit}
 .mist {animation:drift-cloud 9s ease-in-out infinite alternate}
 .mist.far {animation-delay:-5s}
 .lights {animation:drift-light 5.6s ease-in-out infinite alternate}
-:root:not([data-running=true]) :is(.petal,.small-lantern,.large-lantern,.mist,.lights),:root:not([data-running=true]) .gift::before {animation-play-state:paused}
+:root:not([data-running=true]) :is(.small-lantern,.large-lantern,.mist,.lights),:root:not([data-running=true]) .gift::before {animation-play-state:paused}
 @media(hover:hover) and (pointer:fine) {
   #turn {opacity:0;transition:opacity .32s ease}
   .panorama:hover #turn,#turn:focus-within {opacity:1}
@@ -246,7 +246,6 @@ main {flex:none;width:100%}
 .sakura {
   position:absolute;left:0;top:calc(var(--rim)*.5 + clamp(8px,.86vw,20px));
   width:min(30.6cqw,600px);transform:translateX(-5%);pointer-events:none;
-  --rise:clamp(26px,3.65vw,62px);--breeze:clamp(26px,4vw,70px);
   filter:drop-shadow(0 4px 5px #76334d15);transition:filter var(--light)
 }
 .sakura img {
@@ -262,37 +261,6 @@ main {flex:none;width:100%}
   position:absolute;inset:0 0 auto;width:100%;max-height:100%;z-index:5;
   pointer-events:none;user-select:none;
 }
-.petal {
-  position:absolute;display:block;opacity:0;
-  width:clamp(6px,.92vw,14px);aspect-ratio:1.25;
-  left:74%;top:39%;
-  animation:petal-drift 9.7s -4.3s linear infinite;
-}
-.petal:nth-of-type(2) {left:28%;top:48%;animation-duration:12.3s;animation-delay:-9s;scale:.78}
-.petal:nth-of-type(3) {left:45%;top:64%;animation-duration:10.5s;animation-delay:-2s;scale:.67}
-.petal::before {
-  content:"";position:absolute;inset:0;
-  background:linear-gradient(146deg,#fff2f3 6%,#f9b7ca 43%,#e77d99 82%);
-  border-radius:76% 28% 66% 32%;clip-path:polygon(0 0,81% 0,74% 29%,100% 14%,100% 100%,0 100%);
-  animation:petal-turn 3.8s ease-in-out infinite alternate
-}
-.petal:nth-of-type(2)::before {animation-delay:-2s;animation-duration:2.7s}
-.petal:nth-of-type(3)::before {animation-delay:-1.1s;animation-duration:3.1s}
-@keyframes petal-drift {
-  0% {transform:translate(0,0);opacity:0}
-  9% {opacity:.82}
-  19% {transform:translate(calc(var(--breeze)*.56),calc(var(--rise)*.04))}
-  36% {transform:translate(calc(var(--breeze)*1.08),calc(var(--rise)*-.20));opacity:.87}
-  55% {transform:translate(calc(var(--breeze)*1.26),calc(var(--rise)*-.57));opacity:.69}
-  77%,100% {transform:translate(calc(var(--breeze)*1.88),calc(var(--rise)*-1));opacity:0}
-}
-@keyframes petal-turn {
-  0% {transform:rotate(30deg) scaleY(.85)}
-  39% {transform:rotate(117deg) scaleY(.32)}
-  66% {transform:rotate(186deg) scaleY(.94)}
-  100% {transform:rotate(246deg) scaleY(.58)}
-}
-:root:not([data-running=true]) .petal::before {animation-play-state:paused}
 .lamps {width:clamp(129px,11.5vw,210px);right:clamp(40px,10.4vw,260px);top:calc(var(--rim)*.10);transform-origin:65% 0}
 [data-theme=dark] .gift::before {opacity:1}
 [data-theme=dark] .gift svg {filter:brightness(1.12) drop-shadow(0 2px 12px #fa8d2347)}
@@ -674,8 +642,7 @@ dialog[open]::backdrop {animation:develop .32s both}
   #play::after {inset:-4px -2px}
   #theme .icon {width:17px;height:17px}
   .wisp {width:15cqw;top:62%}
-  .sakura {width:min(32cqw,calc(55cqw - min(25cqw,111px)));transform:translateX(-17%);top:calc(var(--rim)*.56 + 13px);--rise:clamp(18px,5.8vw,31px);--breeze:11px}
-  .petal:nth-of-type(3) {display:none}
+  .sakura {width:min(32cqw,calc(55cqw - min(25cqw,111px)));transform:translateX(-17%);top:calc(var(--rim)*.56 + 13px)}
   .lamps {width:min(17vw,78px);right:2%;top:1.5%}
   .lamps::after {height:8%;top:-7%}
   .lights {display:none}
