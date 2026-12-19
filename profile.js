@@ -65,7 +65,7 @@ window.profile = {
     },
     {
       src: "assets/art/scene-9.webp", tone: "spring", focus: "50% 20%", narrow: "53% 37%", frame: 2.56,
-      title: { zh: "樱径同行", en: "Under the Cherry Blossoms" },
+      title: { zh: "落樱沾衣", en: "Petals on Our Sleeves" },
       alt: { zh: "同学们沿着盛开的樱花树下的小路结伴而行。", en: "Friends walk together on a path lined with cherry trees in bloom." }
     },
     {
