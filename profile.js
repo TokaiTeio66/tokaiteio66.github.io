@@ -3,6 +3,7 @@
 window.profile = {
   name: { zh: "陆承龙", en: "Chenglong Lu" },
   email: "26722018@bjtu.edu.cn",
+  homepage: "https://tokaiteio66.github.io/",
   university: { zh: "北京交通大学", en: "Beijing Jiaotong University" },
   universityURL: { zh: "https://www.bjtu.edu.cn/", en: "https://en.bjtu.edu.cn/" },
   school: {
@@ -24,7 +25,7 @@ window.profile = {
   // focus 控制横幅焦点，narrow 控制手机取景，src 在画卷中完整展示。
   scenes: [
     {
-      src: "assets/art/scene-1.webp", tone: "apricot", focus: "54% 5%", narrow: "61% 8%",
+      src: "assets/art/scene-1.webp", tone: "apricot", focus: "54% 5%", narrow: "70% 5%",
       title: { zh: "琵琶引鹤", en: "A Crane Dances to the Pipa" },
       alt: { zh: "朱日与苍松下，琵琶声伴着云鹤与飞舞的飘带。", en: "A pipa player, flowing ribbons and a crane against a vermilion sun." }
     },
@@ -59,12 +60,12 @@ window.profile = {
       alt: { zh: "两位少女在夜空下伸出手，星光从指间划过。", en: "Two figures reach out as a bright star crosses the indigo sky." }
     },
     {
-      src: "assets/art/scene-2.webp", tone: "ink", focus: "51% 9%", narrow: "51% 3%", frame: 2.46,
+      src: "assets/art/scene-2.webp", tone: "ink", focus: "51% 9%", narrow: "51% 0%", frame: 2.46,
       title: { zh: "一马当先", en: "Leading the Way" },
       alt: { zh: "夜色里骑手们纵马向前，橙色的灯火随行。", en: "Riders gallop into the night amid floating orange lights." }
     },
     {
-      src: "assets/art/scene-9.webp", tone: "spring", focus: "50% 20%", narrow: "53% 37%", frame: 2.56,
+      src: "assets/art/scene-9.webp", tone: "spring", focus: "50% 20%", narrow: "53% 13%", frame: 2.56,
       title: { zh: "落樱沾衣", en: "Petals on Our Sleeves" },
       alt: { zh: "同学们沿着盛开的樱花树下的小路结伴而行。", en: "Friends walk together on a path lined with cherry trees in bloom." }
     },
@@ -100,6 +101,13 @@ window.profile = {
     // { date: "YYYY", title: { zh: "奖项", en: "Award" }, description: "" },
   ],
   education: [
+    {
+      title: { zh: "北京交通大学", en: "Beijing Jiaotong University" },
+      major: { zh: "计算机科学与技术", en: "Computer Science and Technology" },
+      role: { zh: "本科在读", en: "Undergraduate" },
+      location: { zh: "中国北京", en: "Beijing, China" },
+      start: "2026-09", end: "2030-07", expected: true
+    },
     // { date: "YYYY – YYYY", title: { zh: "学校", en: "Institution" }, description: { zh: "专业", en: "Program" } },
   ],
   experience: [

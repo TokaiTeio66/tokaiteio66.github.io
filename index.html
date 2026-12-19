@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Chenglong Lu · 陆承龙 | Beijing Jiaotong University</title>
-  <meta name="description" content="Chenglong Lu (陆承龙), School of Computer Science and Technology, Beijing Jiaotong University. Contact and academic profiles.">
+  <meta name="description" content="Chenglong Lu (陆承龙), School of Computer Science and Technology, Beijing Jiaotong University. Publications, education and contact information.">
   <meta name="theme-color" content="#fbf7ee">
   <meta property="og:type" content="profile">
   <meta property="og:title" content="Chenglong Lu · 陆承龙">
@@ -12,10 +12,11 @@
   <meta property="og:image" content="https://tokaiteio66.github.io/assets/avatar.jpg">
   <link rel="canonical" href="https://tokaiteio66.github.io/">
   <link rel="icon" type="image/svg+xml" href="assets/fold.svg">
-  <script src="profile.js"></script>
+  <script src="profile.js?v=72dca6d320"></script>
   <script>
     // Compute the same first frame before CSS and when the clock crosses a boundary.
     window.folio = (() => {
+      if (!window.profile) return
       const {playback: plan, scenes} = window.profile
       const params = new URLSearchParams(location.search)
       const html = document.documentElement
@@ -38,17 +39,50 @@
       const first = Number.isInteger(idx) && scenes[idx] ? idx : groups[now.group][0]
       html.dataset.theme = groupOf(first) === 'night' ? 'dark' : 'light'
       html.dataset.tone = scenes[first].tone
-      return {clock, groups, first, groupOf, now}
+      // Fetch the right picture as soon as the clock and the requested scene are known.
+      if (document.head && !scenes[first].src.startsWith('data:')) {
+        const preload = document.createElement('link')
+        preload.rel = 'preload'
+        preload.as = 'image'
+        preload.fetchPriority = 'high'
+        preload.href = scenes[first].src
+        document.head.append(preload)
+      }
+      function frame(image, scene) {
+        const layer = document.createElement('span')
+        layer.className = 'layer'
+        layer.dataset.scene = scene.tone
+        layer.setAttribute('aria-hidden', 'true')
+        layer.style.setProperty('--focus', scene.focus)
+        layer.style.setProperty('--narrow', scene.narrow || scene.focus)
+        image.className = 'painting-detail'
+        image.alt = ''
+        image.draggable = false
+        if (scene.frame) {
+          layer.classList.add('framed')
+          layer.style.setProperty('--frame', scene.frame)
+        }
+        const edge = image.cloneNode(false)
+        edge.removeAttribute('id')
+        edge.className = 'painting-edge'
+        layer.append(edge, image)
+        return layer
+      }
+      return {clock, groups, first, groupOf, now, frame}
     })()
   </script>
-  <link rel="stylesheet" href="style.css?v=f3f0761f">
+  <link rel="stylesheet" href="style.css?v=9bbd78bb5b">
   <script type="application/ld+json" id="schema"></script>
   <script defer src="atmosphere.js"></script>
   <script defer src="canopy.js"></script>
-  <script defer src="site.js"></script>
+  <script defer src="site.js?v=369f0bb06b"></script>
 </head>
 <body id="top">
   <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true" focusable="false">
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="m9 15 6-6m-4-2 3.1-3.1a4.25 4.25 0 0 1 6 6L17 13m-4 4-3.1 3.1a4.25 4.25 0 0 1-6-6L7 11"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+    <symbol id="i-pictures" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2.6"/><path d="m2 16 5.7-5.7 6.5 6.5m-2.4-2.4 3.4-3.4 6.8 6.8"/><circle cx="14.5" cy="8" r="1"/></symbol>
+    <symbol id="i-cap" viewBox="0 0 24 24"><path d="m1 9 11-5 11 5-11 5-11-5Zm4 2v5c3.9 3.6 10.1 3.6 14 0v-5m3-1.5V16m0 0-.8 3h1.6L22 16Z"/></symbol>
     <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 8 6a1.65 1.65 0 0 0 2 0l8-6"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12.5" height="13" rx="2"/><path d="M15.5 4.5A2.1 2.1 0 0 0 13.4 3H5a2 2 0 0 0-2 2v8.5a2 2 0 0 0 2 2"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
@@ -220,9 +254,42 @@
   <a href="#identity" id="skip">Skip to profile</a>
   <header class="panorama" aria-label="Illustrated cover">
     <button type="button" aria-label="View full artwork" aria-haspopup="dialog" id="painting">
-      <img class="layer" id="first-art" fetchpriority="high" alt="" style="--focus:50% 36%;--narrow:47% 41%">
+      <img id="first-art" fetchpriority="high" alt="">
     </button>
+    <script>
+      if (window.folio) {
+        const firstArt = document.getElementById('first-art')
+        const firstScene = window.profile.scenes[window.folio.first]
+        firstArt.addEventListener('error', () => firstArt.parentElement?.classList.add('broken'), { once:true })
+        firstArt.src = firstScene.src
+        document.getElementById('painting').replaceChildren(window.folio.frame(firstArt, firstScene))
+      }
+    </script>
     <canvas id="atmosphere" aria-hidden="true"></canvas>
+    <!-- Native controls stay usable even when a reader blocks all scripts. -->
+    <div class="toolbar manual">
+      <div class="manual-language" role="group" aria-label="Language · 语言">
+        <label><input type="radio" name="edition" value="en" id="manual-en" autocomplete="off" checked><span lang="en">EN</span></label>
+        <label><input type="radio" name="edition" value="zh" id="manual-zh" autocomplete="off"><span lang="zh-CN">中文</span></label>
+      </div>
+      <label class="manual-theme">
+        <input type="checkbox" id="manual-night" aria-label="Night mode · 夜景" autocomplete="off">
+        <svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>
+        <svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg>
+      </label>
+    </div>
+    <script>
+      if (window.folio) {
+        document.getElementById('manual-zh').checked = document.documentElement.lang === 'zh-CN'
+        document.getElementById('manual-en').checked = document.documentElement.lang !== 'zh-CN'
+        const night = document.getElementById('manual-night')
+        night.checked = document.documentElement.dataset.theme === 'dark'
+        night.addEventListener('change', () => {
+          document.documentElement.dataset.theme = night.checked ? 'dark' : 'light'
+          delete document.documentElement.dataset.tone
+        })
+      }
+    </script>
     <div class="toolbar">
       <div id="languages" role="group" aria-label="Language">
         <button type="button" data-lang="en" aria-label="English" lang="en" aria-pressed="true">EN</button>
@@ -336,14 +403,14 @@
       <div class="bio">
         <h1 id="name" class="edition">
           <span lang="en" class="translation english"><span class="lettering">Chenglong Lu</span><span class="seal" lang="zh-CN">陆承龙</span></span>
-          <span lang="zh-CN" class="translation chinese" inert aria-hidden="true"><span class="lettering">陆承龙</span><span class="seal" lang="en">CL</span></span>
+          <span lang="zh-CN" class="translation chinese"><span class="lettering">陆承龙</span><span class="seal" lang="en">CL</span></span>
         </h1>
         <div class="edition affiliation">
           <div lang="en" class="translation english">
             <a class="school" target="_blank" rel="noopener noreferrer" href="https://cs.bjtu.edu.cn/index.htm">School of Computer Science and Technology</a>
             <a class="university" target="_blank" rel="noopener noreferrer" href="https://en.bjtu.edu.cn/">Beijing Jiaotong University</a>
           </div>
-          <div lang="zh-CN" class="translation chinese" inert aria-hidden="true">
+          <div lang="zh-CN" class="translation chinese">
             <a class="university" target="_blank" rel="noopener noreferrer" href="https://www.bjtu.edu.cn/">北京交通大学</a>
             <a class="school" target="_blank" rel="noopener noreferrer" href="https://cs.bjtu.edu.cn/index.htm">计算机科学与技术学院</a>
           </div>
@@ -367,17 +434,52 @@
         <a href="https://orcid.org/0009-0001-4074-9118">ORCID</a>
       </div>
     </nav>
-    <div class="edition" id="records" hidden></div>
+    <!-- Static reading copy. profile.js supplies both live editions. -->
+    <div id="records">
+      <section class="records publications" id="publications">
+        <h2 class="english">Publications</h2>
+        <h2 class="chinese" lang="zh-CN">论文</h2>
+        <article class="record paper text-only">
+          <div>
+            <h3>Do Immediate Gains Determine When to Mix Noise Sources in Time-Series Denoising?</h3>
+            <p><strong>Chenglong Lu</strong></p>
+            <div class="venue submitted"><span class="submission english">Submitted to </span><span class="submission chinese" lang="zh-CN">在投 · </span><em>Journal of Machine Learning Research (JMLR)</em></div>
+          </div>
+        </article>
+      </section>
+      <section class="records education" id="education">
+        <h2 class="english">Education</h2>
+        <h2 class="chinese" lang="zh-CN">教育经历</h2>
+        <article class="record study english">
+          <div class="period"><svg class="icon" aria-hidden="true"><use href="#i-cap"/></svg><span class="range"><time datetime="2026-09">Sep 2026</time> – Present</span><span class="expected">Expected <time datetime="2030-07">Jul 2030</time></span></div>
+          <div>
+            <h3>Beijing Jiaotong University</h3>
+            <p class="major"><span>Major in </span>Computer Science and Technology</p>
+            <p class="role">Undergraduate · Beijing, China</p>
+          </div>
+        </article>
+        <article class="record study chinese" lang="zh-CN">
+          <div class="period"><svg class="icon" aria-hidden="true"><use href="#i-cap"/></svg><span class="range"><time datetime="2026-09">2026年9月</time> – 至今</span><span class="expected">预计 <time datetime="2030-07">2030年7月</time>毕业</span></div>
+          <div>
+            <h3>北京交通大学</h3>
+            <p class="major"><span>专业</span>计算机科学与技术</p>
+            <p class="role">本科在读 · 中国北京</p>
+          </div>
+        </article>
+      </section>
+    </div>
   </main>
   <!-- Decorative cover only. The journal and submission status are in the adjacent text. -->
   <template id="paper-cover">
     <div class="paper-cover" aria-hidden="true">
       <svg viewBox="0 0 360 202" preserveAspectRatio="xMidYMid slice" focusable="false">
-        <circle cx="236" cy="68" r="52" fill="none" stroke="var(--disk)" opacity=".34"/>
-        <circle cx="236" cy="68" r="43" fill="var(--disk)"/>
+        <g class="disk">
+          <circle cx="236" cy="68" r="52" fill="none" stroke="var(--disk)" opacity=".34"/>
+          <circle cx="236" cy="68" r="43" fill="var(--disk)"/>
+        </g>
         <use href="#i-cloud" x="263" y="24" width="111" height="34" color="var(--filigree)"/>
         <use href="#i-cloud" x="69" y="61" width="81" height="24" color="var(--filigree)"/>
-        <g fill="none" stroke="var(--inkbird)" stroke-width="1.9" stroke-linecap="round">
+        <g class="birds" fill="none" stroke="var(--inkbird)" stroke-width="1.9" stroke-linecap="round">
           <path d="M153 48q9-4 15 3 1-7 13-11m-40 23q6-2 10 2 3-6 9-7m27-29q7-1 10 4 4-6 11-7"/>
         </g>
         <g fill="var(--mist-peak)">
@@ -392,13 +494,14 @@
         </g>
         <g fill="var(--hull)">
           <path d="M132 153q23 4 62-1l-10 7h-40zm33-37v33h-17q12-12 17-33m3 8 12 24h-12z"/>
-          <path d="M0 157q32-2 65 12l34 6 17 10 50 17H0ZM360 140q-46 20-66 20l-27 13-34 6-51 23h178Z"/>
+          <path class="shore" d="M0 157q32-2 65 12l34 6 17 10 50 17H0ZM360 140q-46 20-66 20l-27 13-34 6-51 23h178Z"/>
         </g>
-        <g fill="none" stroke="var(--lightline)" stroke-width="1.2">
+        <g class="waves" fill="none" stroke="var(--lightline)" stroke-width="1.2">
           <path d="M-6 157q48 5 79 18t78 15 105-17 112-17"/>
           <path d="M-6 165q37 1 82 18t92 13 105-19 95-14" opacity=".68"/>
           <path d="M-5 178q34-3 90 21m173-10q45-13 107-14" opacity=".48"/>
         </g>
+        <g class="twig">
         <path fill="var(--hull)" d="M-4 62 23 39l29-3 16-13 38 3 19-11-20 7-35-4-19 11-33 2L-4 44z"/>
         <path fill="none" stroke="var(--hull)" stroke-width="2.6" d="m24 36 8-20 20-9M64 25l24 16 19-2m-21 2 9 13M9 47l27 4 11 12"/>
         <g color="#e38289">
@@ -417,23 +520,32 @@
           <use href="#plum" x="83" y="8" width="16" height="16"/>
           <use href="#plum" x="88" y="46" width="13" height="13"/>
         </g>
+        </g>
         <rect x="6" y="6" width="348" height="190" rx="2" stroke="var(--lightline)" fill="none" opacity=".72"/>
       </svg>
     </div>
   </template>
   <footer>
     <img class="landscape" src="assets/river.webp" width="2172" height="724" alt="">
-    <div id="copyright">© 2026 Chenglong Lu</div>
-    <a href="#top" id="back" hidden>Back to top</a>
+    <div class="colophon">
+      <button type="button" id="browse" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-pictures"/></svg><span>Art gallery</span></button>
+      <a href="#top" id="back"><span class="english">Back to top</span><span class="manual chinese" lang="zh-CN">返回顶部</span><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></a>
+    </div>
+    <div id="copyright" lang="en">© 2026 Chenglong Lu</div>
   </footer>
   <dialog id="photo-dialog" aria-labelledby="photo-label">
     <img id="big-photo" alt="" width="460" height="460">
     <div><span id="photo-label">Chenglong Lu</span><button type="button" id="close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   </dialog>
   <dialog id="gallery" aria-labelledby="gallery-name">
+    <div id="gallery-wash" aria-hidden="true"></div>
     <div class="viewer">
       <div class="viewer-tools">
-        <span id="gallery-name"></span>
+        <div class="caption">
+          <svg aria-hidden="true" viewBox="0 0 44 44"><use href="#plum"/></svg>
+          <span id="collection"></span>
+          <div><span id="gallery-name"></span><span id="other-name"></span></div>
+        </div>
         <button type="button" id="gallery-play" class="playback" aria-label="Pause slideshow">
         <svg aria-hidden="true" viewBox="0 0 40 40"><circle class="progress" cx="20" cy="20" r="18" pathLength="100"/><path class="pause-bars" d="M16.5 14v12m7-12v12"/><path class="play-triangle" d="m16 12 12 8-12 8Z"/></svg>
       </button>
@@ -448,6 +560,5 @@
     </div>
   </dialog>
   <div id="notice" role="status"></div>
-  <noscript><style>.panorama,.toolbar,.tapestry,#turn,#copy-email,.tip { display:none } .medallion{margin-top:52px}</style></noscript>
 </body>
 </html>

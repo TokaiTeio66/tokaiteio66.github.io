@@ -1,7 +1,7 @@
 (() => {
   'use strict'
   const p = window.profile
-  if (!p) return
+  if (!p || !window.folio) return
   const $ = id => document.getElementById(id)
   const elem = (tag, classes = '', text = '') => {
     const el = document.createElement(tag)
@@ -23,7 +23,7 @@
   const query = new URLSearchParams(location.search)
   const root = document.documentElement
   // Only an explicit Chinese URL overrides English on entry.
-  let lang = query.get('lang') === 'zh' ? 'zh' : 'en'
+  let lang = $('manual-zh').checked ? 'zh' : 'en'
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const all = (selector,base=document) => Array.from(base.querySelectorAll(selector))
   const say = (zh, en) => lang === 'zh' ? zh : en
@@ -45,6 +45,8 @@
   let noticeTimer
   function notice(text) {
     clearTimeout(noticeTimer)
+    const panel=gallery.open?gallery:document.body
+    if ($('notice').parentElement!==panel) panel.append($('notice'))
     $('notice').textContent = text
     noticeTimer = setTimeout(() => { $('notice').textContent = '' }, 2200)
   }
@@ -80,11 +82,52 @@
     }
   })
 
+  const flashTimers = new WeakMap()
+  function copyAction(value, label, confirmation, glyph='copy', compact=false) {
+    const button=elem('button',compact?'permalink':'')
+    button.type='button'
+    describe(button,label)
+    const mark=icon(glyph)
+    button.append(mark)
+    if(!compact) button.append(elem('span','',label))
+    button.onclick=async()=>{
+      if (!await copy(value,confirmation)) return
+      clearTimeout(flashTimers.get(button))
+      button.firstElementChild.replaceWith(icon('check'))
+      flashTimers.set(button,setTimeout(()=>button.firstElementChild.replaceWith(mark),1750))
+    }
+    return button
+  }
+  function period(item) {
+    const when=elem('div','period')
+    const range=elem('span','range')
+    const month=value=>{
+      const date=new Date(value+'-01T00:00:00Z')
+      const text=new Intl.DateTimeFormat(say('zh-CN','en-US'),{
+        month:'short',year:'numeric',timeZone:'UTC'
+      }).format(date)
+      const tag=elem('time','',text)
+      tag.dateTime=value
+      return tag
+    }
+    range.append(month(item.start),' – ',item.end && !item.expected ? month(item.end):say('至今','Present'))
+    when.append(range)
+    if (item.expected && item.end) {
+      const expected=elem('span','expected')
+      expected.append(say('预计 ','Expected '),month(item.end),say('毕业',''))
+      when.append(expected)
+    }
+    return when
+  }
   function record(item) {
     const row = elem('article','record')
     const body = elem('div')
     const heading = elem('h3')
     const title = link(item.url, t(item.title))
+    if (item.journal && t(item.title).includes('-')) {
+      title.replaceChildren(...t(item.title).split(/(\s+)/).map(word=>
+        word.includes('-') && word.length<20 ? elem('span','keep',word) : word))
+    }
     if (title.tagName === 'A') title.append(icon('out'))
     heading.append(title)
     body.append(heading)
@@ -101,7 +144,9 @@
       const status=t(item.status), venue=t(item.venue)
       if(status && venue && item.status?.en==='Submitted'){
         line.classList.add('submitted')
-        line.append(elem('span','submission',say(status+' · ',status+' to ')),elem('em','',venue))
+        const journal=elem('em','',venue)
+        journal.lang='en'
+        line.append(elem('span','submission',say(status+' · ',status+' to ')),journal)
       } else {
         if(venue) line.append(elem('em','',venue))
         if(status) line.append(elem('span','submission',status))
@@ -109,6 +154,14 @@
       body.append(line)
     }
     if (item.description) body.append(elem('p','',t(item.description)))
+    if (item.major) {
+      const field=elem('p','major')
+      field.append(elem('span','',say('专业','Major in ')),t(item.major))
+      body.append(field)
+    }
+    if (item.role || item.location) {
+      body.append(elem('p','role',[t(item.role),t(item.location)].filter(Boolean).join(' · ')))
+    }
     const actions = elem('div','resources')
     for (const [key, label] of [['pdf','PDF'], ['code',say('代码','Code')]]) {
       if (t(item[key])) actions.append(link(item[key],label))
@@ -124,7 +177,17 @@
       heading.lang='en'
       const cover=$('paper-cover').content.cloneNode(true)
       row.append(cover,body)
-      if(p.email) actions.append(link('mailto:'+p.email+'?subject='+encodeURIComponent(t(item.title)),say('联系作者','Email author')))
+      if(p.email) {
+        const email=link('mailto:'+p.email+'?subject='+encodeURIComponent(t(item.title)),say('联系作者','Email author'))
+        email.prepend(icon('mail'))
+        actions.append(email)
+      }
+      actions.append(copyAction(t(item.title),say('复制题名','Copy title'),say('论文题名已复制','Paper title copied')))
+    } else if (item.start) {
+      row.classList.add('study')
+      const dates=period(item)
+      if(item.role) dates.prepend(icon('cap'))
+      row.append(dates,body)
     } else row.append(elem('span','date',t(item.date)),body)
     if(actions.childElementCount) body.append(actions)
     return row
@@ -137,16 +200,24 @@
   const label = id => say(...labels[id])
   function describe(el,text) {
     el.setAttribute('aria-label',text)
-    el.title=text
+    if (el!==canvas && el.id!=='open-art') el.title=text
   }
   const scenes=p.scenes
-  const {clock,groups,groupOf,first,now}=window.folio
+  const {clock,groups,groupOf,first,now,frame}=window.folio
+  const initialGroup=$('manual-night').checked?'night':'day'
   const order=[...groups.day,...groups.night]
   const gallery=$('gallery'), dialog=$('photo-dialog')
   const thumbnails=$('thumbs'), canvas=$('painting'), stage=$('stage')
-  const canopy=window.createCanopy(document.querySelector('.sakura'))
-  const atmosphere=window.createAtmosphere($('atmosphere'))
-  const galleryAir=window.createAtmosphere($('gallery-air'))
+  // Keep the academic page and gallery usable if decorative scripts or canvas are unavailable.
+  function decoration(create, host) {
+    if(create) {
+      try { return create(host) } catch (error) { console.warn('Decoration unavailable',error) }
+    }
+    return {setRunning(){},setScene(){},settle(){},gust(){return []}}
+  }
+  const canopy=decoration(window.createCanopy,document.querySelector('.sakura'))
+  const atmosphere=decoration(window.createAtmosphere,$('atmosphere'))
+  const galleryAir=decoration(window.createAtmosphere,$('gallery-air'))
   const delay=Math.max(5,p.playback.seconds)*1000
   const last={day:groups.day[0],night:groups.night[0]}
   const buttons=all('.playback')
@@ -155,8 +226,7 @@
   let reveal=null, preload=null, galleryRevision=0
   let playing=!reduced.matches, changing=false, timeout, deadline=0, left=delay
   let boundary=now.next, clockTimer, progress=[]
-  const adjacent=(i,by)=>{
-    const list=groups[groupOf(i)]
+  const adjacent=(i,by,list=groups[groupOf(i)])=>{
     return list[(list.indexOf(i)+by+list.length)%list.length]
   }
   function describePlayer() {
@@ -235,16 +305,23 @@
   }
   window.addEventListener('pagehide',stopBreeze)
   window.addEventListener('resize',stopBreeze)
+  let coverVisible=true
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(([entry])=>{
+      coverVisible=entry.isIntersecting
+      refreshMotion()
+    },{rootMargin:'96px'}).observe(canvas)
+  }
   function refreshMotion() {
     const run=playing && !document.hidden && !dialog.open
-    const headerRuns=run && !gallery.open
+    const headerRuns=run && !gallery.open && !reduced.matches
     root.dataset.running=String(headerRuns)
     if(!headerRuns) stopBreeze()
-    canopy.setRunning(headerRuns && !reduced.matches)
-    atmosphere.setRunning(headerRuns)
-    galleryAir.setRunning(run && gallery.open)
+    canopy.setRunning(headerRuns)
+    atmosphere.setRunning(headerRuns && coverVisible)
+    galleryAir.setRunning(run && gallery.open && !reduced.matches)
     describePlayer()
-    if(!run || changing || opening) { freezeTimer(); return }
+    if(!run || changing || opening || (!coverVisible && !gallery.open)) { freezeTimer(); return }
     if(deadline) return
     deadline=performance.now()+left
     if(!progress.length && rings[0].animate) {
@@ -257,7 +334,7 @@
     timeout=setTimeout(()=>{
       deadline=0
       if(!playing || document.hidden || dialog.open) return
-      if(!syncClock()) selectArt(adjacent(currentScene,1),false,true)
+      if(!syncClock()) selectArt(adjacent(currentScene,1),false,true,groups[groupOf(currentScene)])
     },left)
   }
   function setPlaying(on){
@@ -280,7 +357,7 @@
     boundary=current.next
     if(!document.hidden) clockTimer=setTimeout(syncClock,Math.max(60,Math.min(60000,current.next-Date.now()+5)))
     if(crossed && groupOf(wanted)!==current.group){
-      selectArt(groups[current.group][0])
+      selectArt(groups[current.group][0],false,false,groups[current.group])
       return true
     }
     return false
@@ -305,29 +382,69 @@
   window.addEventListener('pagehide',freezeTimer)
 
   function sizeGalleryAir(){
+    if(!gallery.open) return
     const image=$('full-art')
     const air=$('gallery-air')
     air.style.width=image.offsetWidth+'px'
     air.style.height=image.offsetHeight+'px'
+    gallery.style.setProperty('--inscription',Math.max(0,(stage.clientHeight-image.offsetHeight)/4)+'px')
+  }
+  function centerThumb(smooth=false){
+    if(!gallery.open) return
+    const btn=thumbnails.children[order.indexOf(currentScene)]
+    if(!btn || !thumbnails.clientWidth) return
+    thumbnails.scrollTo({
+      left:btn.offsetLeft-(thumbnails.clientWidth-btn.offsetWidth)/2,
+      behavior:smooth && !reduced.matches?'smooth':'instant'
+    })
   }
   const measure=typeof ResizeObserver==='function'?new ResizeObserver(sizeGalleryAir):null
   if(!measure) window.addEventListener('resize',sizeGalleryAir)
-  async function fullImage(scene) {
+  if(typeof ResizeObserver==='function') {
+    new ResizeObserver(()=>centerThumb()).observe(thumbnails)
+  } else window.addEventListener('resize',()=>centerThumb())
+  if(measure) new ResizeObserver(sizeGalleryAir).observe(stage)
+  const wash=$('gallery-wash')
+  // Fade only two decoded paintings, even when several keys arrive in quick succession.
+  function dissolve(img,old){
+    if(reduced.matches || !old?.naturalWidth || !img.animate) {
+      old?.remove()
+      return
+    }
+    const options={duration:670,easing:'cubic-bezier(.38,.03,.22,1)'}
+    old.getAnimations().forEach(animation=>animation.cancel())
+    const blend=CSS.supports('mix-blend-mode','plus-lighter')
+    if(blend) img.style.mixBlendMode='plus-lighter'
+    const outgoing=old.animate(blend ? {opacity:[1,0]} :
+      [{opacity:1},{opacity:1,offset:.48},{opacity:0}],{...options,fill:'both'})
+    const incoming=img.animate({opacity:[0,1]},options)
+    const finish=()=>{old.remove();img.style.mixBlendMode=''}
+    Promise.all([incoming.finished,outgoing.finished]).then(finish,finish)
+  }
+  async function fullImage(scene){
+    const ticket=++galleryRevision
     const old=$('full-art')
-    if (old.getAttribute('src')===scene.src) {
+    if (old.getAttribute('src')===scene.src && old.naturalWidth) {
       old.alt=t(scene.alt)
       measure?.observe(old)
       sizeGalleryAir()
       return
     }
-    const ticket=++galleryRevision
     const img=new Image()
     img.src=scene.src
-    try {await img.decode?.()} catch {return}
+    try {await readyImage(img)} catch {return}
     if(!gallery.open || ticket!==galleryRevision || scenes[currentScene]!==scene) return
+    for(const retired of all('.fading-art',gallery)) retired.remove()
+    measure?.disconnect()
+    const glow=img.cloneNode(false)
+    glow.alt=''
+    const previous=wash.lastElementChild
+    if(previous) previous.className='fading-art'
+    wash.append(glow)
+    dissolve(glow,previous)
     img.id='full-art'
     img.alt=t(scene.alt)
-    measure?.disconnect()
+    img.draggable=false
     old.removeAttribute('id')
     old.setAttribute('aria-hidden','true')
     old.className='fading-art'
@@ -335,13 +452,9 @@
     measure?.observe(img)
     sizeGalleryAir()
     galleryAir.setScene(scene.tone,true)
-    if(!reduced.matches && old.naturalWidth && img.animate){
-      const options={duration:720,easing:'cubic-bezier(.4,0,.24,1)',fill:'both'}
-      old.animate({opacity:[1,0]},options).finished.then(()=>old.remove(),()=>old.remove())
-      img.animate({opacity:[0,1]},{...options,fill:'none'})
-    } else old.remove()
+    dissolve(img,old)
   }
-  function syncGallery(){
+  function syncGallery(entered=false){
     const scene=scenes[currentScene]
     if (!thumbnails.childElementCount) {
       for(const i of order){
@@ -349,6 +462,10 @@
         btn.type='button'
         const img=new Image()
         img.alt=''
+        img.draggable=false
+        img.style.objectPosition=scenes[i].narrow||scenes[i].focus
+        img.onerror=()=>btn.classList.add('missing')
+        img.onload=()=>btn.classList.remove('missing')
         img.src=scenes[i].src
         btn.append(img)
         btn.onclick=()=>selectArt(i)
@@ -356,16 +473,20 @@
       }
     }
     fullImage(scene)
-    $('gallery-name').textContent=t(scene.title)
+    $('collection').textContent=say('花灯卷','Lantern Scroll')
+    const title=$('gallery-name')
+    const second=$('other-name')
+    title.textContent=t(scene.title)
+    second.textContent=say(scene.title.en,scene.title.zh)
+    second.lang=say('en','zh-CN')
     Array.from(thumbnails.children).forEach((btn,n)=>{
       const i=order[n]
       const period=groupOf(i)==='night'?say('夜景','Night'):say('日景','Day')
       describe(btn,period+' · '+t(scenes[i].title))
       btn.setAttribute('aria-pressed',String(i===currentScene))
+      btn.tabIndex=i===currentScene?0:-1
     })
-    const btn=thumbnails.children[order.indexOf(currentScene)]
-    if(!thumbnails.contains(document.activeElement)||btn===document.activeElement)
-      thumbnails.scrollTo({left:btn.offsetLeft-(thumbnails.clientWidth-btn.offsetWidth)/2,behavior:reduced.matches?'instant':'smooth'})
+    centerThumb(!entered)
   }
   function describeArt(){
     const scene=scenes[currentScene]
@@ -399,25 +520,6 @@
       root.classList.remove('changing')
     }
   }
-  function position(image,scene) {
-    image.className='painting-detail'
-    image.style.setProperty('--focus',scene.focus)
-    image.style.setProperty('--narrow',scene.narrow||scene.focus)
-    image.setAttribute('aria-hidden','true')
-    image.alt=''
-    image.draggable=false
-    const layer=elem('span','layer')
-    layer.setAttribute('aria-hidden','true')
-    if(scene.frame){
-      layer.classList.add('framed')
-      layer.style.setProperty('--frame',scene.frame)
-      const edge=image.cloneNode(false)
-      edge.className='painting-edge'
-      layer.append(edge)
-    }
-    layer.append(image)
-    return layer
-  }
   function warmNext(){
     if (!playing || navigator.connection?.saveData || document.hidden) return
     const next=scenes[adjacent(currentScene,1)]
@@ -429,13 +531,16 @@
   }
   function beginCover(){
     const image=$('first-art')
-    const scene=scenes[currentScene]
-    image.src=scene.src
-    canvas.replaceChildren(position(image,scene))
     setPalette(true)
     syncClock()
     const ready=()=>{
+      if(!opening) return
       opening=false
+      if(!image.naturalWidth && !changing){
+        canvas.classList.add('unavailable')
+        selectArt(adjacent(currentScene,1),false,true,groups[groupOf(currentScene)])
+        return
+      }
       refreshMotion()
       warmNext()
     }
@@ -462,8 +567,16 @@
     layer.addEventListener('animationend',ev=>{ if(ev.target===layer)finish() },{once:true})
     setTimeout(finish,1500)
   }
+  async function readyImage(image){
+    if(image.decode) await image.decode()
+    else if(!image.complete) await new Promise((resolve,reject)=>{
+      image.onload=resolve
+      image.onerror=reject
+    })
+    if(!image.naturalWidth) throw new Error('Artwork unavailable')
+  }
   let automatic=false
-  async function selectArt(i,backward=false,auto=false){
+  async function selectArt(i,backward=false,auto=false,queue=null){
     stopReveal()
     resetTimer()
     const ticket=++revision
@@ -475,29 +588,49 @@
       refreshMotion()
       warmNext()
     }
-    if(i===currentScene && canvas.querySelector('.painting-detail')?.naturalWidth){done();return}
-    const scene=scenes[i]
-    const image=new Image()
-    image.src=scene.src
-    try {
-      if (image.decode) await image.decode()
-      else if(!image.complete) await new Promise((resolve,reject)=>{ image.onload=resolve; image.onerror=reject })
-      if(!image.naturalWidth) throw new Error('Artwork unavailable')
-    } catch {
-      if(ticket!==revision) return
+    // A missing frame must not trap a whole playlist on the previous picture.
+    let image,scene
+    const attempts=queue?.length||1
+    for(let n=0;n<attempts;n++){
+      if(i===currentScene && canvas.querySelector('.painting-detail')?.naturalWidth) {
+        if(gallery.open) syncGallery()
+        done()
+        return
+      }
+      scene=scenes[i]
+      image=preload?.getAttribute('src')===scene.src ? preload : new Image()
+      if(image===preload) preload=null
+      else image.src=scene.src
+      try {
+        await readyImage(image)
+        if(ticket!==revision) return
+        break
+      } catch {
+        if(ticket!==revision) return
+        image=null
+        if(n+1<attempts) {
+          i=adjacent(i,backward?-1:1,queue)
+          wanted=i
+        }
+      }
+    }
+    if(!image) {
+      if(!opening && !canvas.querySelector('.painting-detail')?.naturalWidth) canvas.classList.add('unavailable')
       wanted=currentScene
       if(!auto) notice(say('图片加载失败，请再试一次','Could not load this picture. Please try again.'))
       done()
       return
     }
-    if(ticket!==revision) return
-    const layer=position(image,scene)
+    opening=false
+    const recovering=canvas.classList.contains('unavailable')
+    canvas.classList.remove('unavailable')
+    const layer=frame(image,scene)
     const changed=groupOf(currentScene)!==groupOf(i)
     if(changed) stopBreeze()
     const commit=(useSnapshot=false)=>{
       if(ticket!==revision) return
       currentScene=i
-      if(useSnapshot) canvas.replaceChildren(layer)
+      if(useSnapshot || recovering) canvas.replaceChildren(layer)
       else enterCover(layer,backward,changed)
       setPalette(changed)
       done()
@@ -517,21 +650,38 @@
     } else commit()
   }
   function step(by){
-    selectArt(adjacent(wanted,by),by<0)
+    const playlist=gallery.open?order:groups[groupOf(wanted)]
+    selectArt(adjacent(wanted,by,playlist),by<0,false,playlist)
   }
-  $('theme').onclick=()=>selectArt(groupOf(wanted)==='night'?last.day:last.night)
+  $('theme').onclick=()=>{
+    const target=groupOf(wanted)==='night'?'day':'night'
+    selectArt(last[target],false,false,groups[target])
+  }
   for(const button of all('[data-step]')) button.onclick=()=>step(Number(button.dataset.step))
-  canvas.onclick=$('open-art').onclick=()=>{
+  function showModal(element) {
+    // Reserve space only for visible scrollbars. Overlay scrollbars need no gutter.
+    document.body.style.setProperty('--scrollbar-gap',Math.max(0,innerWidth-root.clientWidth)+'px')
+    element.showModal()
+  }
+  canvas.onclick=$('open-art').onclick=$('browse').onclick=()=>{
     stopReveal()
-    gallery.showModal()
+    showModal(gallery)
     resetTimer()
-    syncGallery()
+    syncGallery(true)
     refreshMotion()
   }
   $('leave').onclick=()=>gallery.close()
   gallery.addEventListener('close',()=>{
+    if(gallery.open) return
     ++galleryRevision
     measure?.disconnect()
+    for(const retired of all('.fading-art',gallery)) retired.remove()
+    $('full-art').removeAttribute('src')
+    wash.replaceChildren()
+    if($('notice').parentElement===gallery) {
+      $('notice').textContent=''
+      document.body.append($('notice'))
+    }
     refreshMotion()
   })
   gallery.addEventListener('click',event=>{
@@ -540,35 +690,54 @@
   function arrow(event) {
     if(event.altKey || event.ctrlKey || event.metaKey) return
     const delta={ArrowLeft:-1,ArrowRight:1}[event.key]
+    if(gallery.open && (event.key==='Home'||event.key==='End')){
+      event.preventDefault()
+      const n=event.key==='Home'?0:order.length-1
+      if(thumbnails.contains(document.activeElement)) thumbnails.children[n].focus({preventScroll:true})
+      selectArt(order[n],!n)
+      return
+    }
     if(!delta) return
     event.preventDefault()
     if(thumbnails.contains(document.activeElement)){
-      const from=Array.from(thumbnails.children).indexOf(document.activeElement)
-      const n=(from+delta+order.length)%order.length
+      const n=order.indexOf(adjacent(wanted,delta,order))
       thumbnails.children[n].focus({preventScroll:true})
-      selectArt(order[n],delta<0)
-    } else step(delta)
+    }
+    step(delta)
   }
   gallery.addEventListener('keydown',arrow)
   $('turn').addEventListener('keydown',arrow)
   canvas.addEventListener('keydown',arrow)
-  let start
-  stage.addEventListener('touchstart',event=>{
-    start=event.touches.length===1?event.touches[0]:null
-  },{passive:true})
-  stage.addEventListener('touchend',event=>{
-    if(!start || event.touches.length) return
-    const end=event.changedTouches[0]
-    const dx=end.clientX-start.clientX,dy=end.clientY-start.clientY
-    if(Math.abs(dx)>48 && Math.abs(dx)>Math.abs(dy)*1.5)step(dx<0?1:-1)
-    start=null
-  },{passive:true})
+  for(const surface of [canvas,stage]){
+    let start,swiped=0
+    surface.addEventListener('touchstart',event=>{
+      swiped=0
+      start=event.touches.length===1?event.touches[0]:null
+    },{passive:true})
+    surface.addEventListener('touchcancel',()=>{start=null},{passive:true})
+    surface.addEventListener('touchend',event=>{
+      if(!start || event.touches.length) return
+      const end=event.changedTouches[0]
+      const dx=end.clientX-start.clientX,dy=end.clientY-start.clientY
+      start=null
+      if(Math.abs(dx)>42 && Math.abs(dx)>Math.abs(dy)*1.5){
+        swiped=performance.now()+450
+        step(dx<0?1:-1)
+      }
+    },{passive:true})
+    surface.addEventListener('click',event=>{
+      if(event.detail && swiped>performance.now()){
+        event.preventDefault()
+        event.stopImmediatePropagation()
+      }
+    },true)
+  }
   $('portrait').onclick=()=>{
     stopReveal()
     $('big-photo').src=p.photo
     $('big-photo').alt=$('avatar').alt
     $('photo-label').textContent=p.name.en+' · '+p.name.zh
-    dialog.showModal()
+    showModal(dialog)
     refreshMotion()
   }
   $('close').onclick=()=>dialog.close()
@@ -618,28 +787,42 @@
         $('note').append(note)
         $('note').hidden=false
       }
-      const list=elem('div','translation '+cls)
-      list.lang=language
-      for (const id of Object.keys(labels)){
-        const items=(p[id]||[]).filter(item=>t(item.title))
-        if(!items.length) continue
-        const section=elem('section','records '+id)
-        section.append(elem('h2','',label(id)),...items.map(record))
-        list.append(section)
-      }
-      if(list.childElementCount) {
-        $('records').append(list)
-        $('records').hidden=false
-        $('back').hidden=false
-      }
     }
+    const records=$('records')
+    records.replaceChildren()
+    // Each pair reserves its own height. A longer translation never moves the next heading.
+    for (const id of Object.keys(labels)) {
+      const items=(p[id]||[]).filter(item=>t(item.title))
+      if (!items.length) continue
+      const section=elem('section','records edition '+id)
+      section.id=id
+      for (const code of ['en','zh']) {
+        lang=code
+        const entry=elem('div','translation '+(code==='en'?'english':'chinese'))
+        entry.lang=code==='en'?'en':'zh-CN'
+        const heading=elem('div','section-title')
+        heading.append(elem('h2','',label(id)))
+        if(p.homepage) {
+          const target=new URL(p.homepage)
+          if(code==='zh') target.searchParams.set('lang','zh')
+          target.hash=id
+          heading.append(copyAction(target.href,say('复制“'+label(id)+'”链接','Copy link to '+label(id)),
+            say('链接已复制','Link copied'),'link',true))
+        }
+        entry.append(heading,...items.map(record))
+        section.append(entry)
+      }
+      records.append(section)
+    }
+    records.hidden=!records.childElementCount
     lang=initial
   }
   function switchLanguage(code){
     lang=code
     root.lang=say('zh-CN','en')
     document.title=t(p.name)+' · '+say(p.name.en,p.name.zh)+' | '+t(p.university)
-    document.querySelector('meta[name="description"]').content=[t(p.name),t(p.school),t(p.university)].join(' · ')
+    document.querySelector('meta[name="description"]').content=[t(p.name),t(p.school),t(p.university),
+      ...['publications','education'].filter(key=>p[key]?.length).map(label)].join(' · ')
     $('schema').textContent=JSON.stringify({
       '@context':'https://schema.org','@type':'ProfilePage',
       mainEntity:{
@@ -662,7 +845,9 @@
     describe($('leave'),say('关闭画卷','Close gallery'))
     $('avatar').alt=say(p.name.zh+'的头像',p.name.en+'’s avatar')
     $('skip').textContent=say('跳至个人简介','Skip to profile')
-    $('back').textContent=say('返回顶部','Back to top')
+    $('back').querySelector('span').textContent=say('返回顶部','Back to top')
+    $('browse').querySelector('span').textContent=say('欣赏画卷','Art gallery')
+    $('languages').setAttribute('aria-label',say('语言','Language'))
     $('turn').setAttribute('aria-label',say('切换画面','Change artwork'))
     $('profiles').setAttribute('aria-label',say('个人主页','Academic profiles'))
     document.querySelector('header').setAttribute('aria-label',say('插画封面','Illustrated cover'))
@@ -684,6 +869,8 @@
   prepareEditions()
   beginCover()
   switchLanguage(lang)
+  root.classList.add('enhanced')
+  if(initialGroup!==groupOf(first)) selectArt(groups[initialGroup][0],false,false,groups[initialGroup])
   for(const button of all('[data-lang]')) button.onclick=()=>{
     if(button.dataset.lang===lang) return
     stopReveal()
